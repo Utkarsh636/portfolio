@@ -1,8 +1,24 @@
 const dialog=document.querySelector('#certificate'),pane=document.querySelector('.image-pan'),zoom=document.querySelector('#zoom');
 let active='',entrance=null;
-const names=['home','work','achievements'],titles={home:'Utkarsh Sharma — Backend Engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
+const names=['home','work','skills','achievements'],titles={skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Backend Engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
+const skillKeys=[...document.querySelectorAll('.skill-key')];
+function selectSkill(slug){
+ const selected=skillKeys.find(key=>key.dataset.key===slug)||skillKeys[0];
+ for(const key of skillKeys)key.setAttribute('aria-pressed',String(key===selected));
+ for(const note of document.querySelectorAll('.skill-note')){
+  note.hidden=note.dataset.note!==selected.dataset.key;
+  if(!note.hidden&&note.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   note.animate([{opacity:.65,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:160});
+  }
+ }
+}
+for(const key of skillKeys)key.addEventListener('click',()=>{
+ selectSkill(key.dataset.key);
+ history.replaceState(null,'','#skills/'+key.dataset.key);
+});
 function route(){
- const key=location.hash.slice(1),next=names.includes(key)?key:'home';
+ const [key,skill]=location.hash.slice(1).split('/'),next=names.includes(key)?key:'home';
+ if(next==='skills')selectSkill(skill);
  if(active===next)return;
  const changed=!!active;
  entrance?.cancel();if(dialog.open)dialog.close();
@@ -10,7 +26,8 @@ function route(){
  for(const section of document.querySelectorAll('[data-view]'))section.hidden=section.dataset.view!==next;
  for(const link of document.querySelectorAll('nav a')){if(link.getAttribute('href')==='#'+next)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
  const el=document.querySelector('[data-view="'+next+'"]');
- document.title=titles[next];active=next;window.portfolioScene?.(next);
+ document.title=titles[next];active=next;
+ if(next!=='skills')window.portfolioScene?.(next);
  window.scrollTo({top:0,behavior:'instant'});
  if(changed){const heading=el.querySelector('h1,h2');heading.tabIndex=-1;heading.focus({preventScroll:true});}
  if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
