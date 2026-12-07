@@ -111,3 +111,21 @@ main .exhibit {width:100%;position:relative;isolation:isolate;overflow:hidden;ba
  .model figcaption #assemblySwitch {border-left:0}
  .model figcaption:has(#orbit[hidden]) {grid-template-columns:auto}
 }
+
+.experience-page {padding-block:clamp(32px,6vw,74px)}
+.experience-page h1 {font:400 clamp(3.25rem,7vw,7rem)/.95 Georgia,serif;letter-spacing:-.07em;margin:0 0 clamp(25px,4vw,56px)}
+.experience-page h1 em {font-weight:400;color:#dce6c6}
+.internship {display:grid;grid-template-columns:.77fr 1.23fr;align-items:center;gap:clamp(24px,5vw,75px);border-top:1px solid #414b40;padding-top:clamp(24px,3.4vw,50px)}
+.internship-details h2 {font:400 clamp(2.1rem,3.6vw,3.8rem)/.98 Georgia,serif;letter-spacing:-.05em;margin:14px 0}
+.internship-details p:not(.eyeline) {color:#cbd2c7;margin:0 0 16px;max-width:40ch}
+.internship-details dl {margin:20px 0 24px}.internship-details dl div {display:flex;gap:16px;align-items:baseline;margin:5px 0}
+.internship-details dt {color:#b8c2b4;min-width:70px}.internship-details dd {margin:0}
+.certificate-print {display:block;min-width:0;padding:clamp(14px,2.3vw,32px);background:linear-gradient(135deg,#354137,#18211b);border:1px solid #515f51;border-radius:5px;box-shadow:0 16px 36px #0004}
+.certificate-print img {display:block;width:100%;height:auto;box-shadow:2px 7px 15px #0006}
+.certificate-print span {display:flex;justify-content:space-between;align-items:center;color:#e3ebd3;padding-top:14px;font-size:.95rem}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .certificate-print {transition:transform 240ms ease}
+ .certificate-print:hover {transform:perspective(1100px) rotateY(-2deg) translateY(-2px)}
+}
+@media(max-width:740px){.internship {grid-template-columns:1fr}.experience-page h1 {max-width:10ch}.internship-details dl {margin:14px 0 17px}}
+@media(max-width:620px){.nav .gitlink {display:none}.nav .identity {font-size:0;gap:0}}

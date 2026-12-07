@@ -1,6 +1,6 @@
 const dialog=document.querySelector('#certificate'),pane=document.querySelector('.image-pan'),zoom=document.querySelector('#zoom');
 let active='',entrance=null,routeVersion=0;
-const names=['home','work','skills','achievements','tcp-chat-server','brandshield'],titles={'tcp-chat-server':'TCP Chat Server — Utkarsh Sharma',brandshield:'BrandShield — Utkarsh Sharma',skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Backend Engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
+const names=['home','work','skills','experience','achievements','tcp-chat-server','brandshield'],titles={experience:'Experience Center — Utkarsh Sharma','tcp-chat-server':'TCP Chat Server — Utkarsh Sharma',brandshield:'BrandShield — Utkarsh Sharma',skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Backend Engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
 const skillKeys=[...document.querySelectorAll('.skill-key')];
 function selectSkill(slug){
  const selected=skillKeys.find(key=>key.dataset.key===slug)||skillKeys[0];
@@ -60,9 +60,9 @@ async function route(){
 window.addEventListener('hashchange',route);route();
 function setZoom(on){pane.classList.toggle('zoom',on);zoom.textContent=on?'Fit page':'Zoom in';zoom.setAttribute('aria-pressed',String(on));pane.scrollTo(0,0);}
 zoom.addEventListener('click',()=>setZoom(!pane.classList.contains('zoom')));
-for(const row of document.querySelectorAll('.record'))row.addEventListener('click',event=>{
+for(const row of document.querySelectorAll('.record, [data-certificate-title]'))row.addEventListener('click',event=>{
  if(event.ctrlKey||event.metaKey||typeof dialog.showModal!=='function')return;
- event.preventDefault();const title=row.querySelector('h3').textContent;
+ event.preventDefault();const title=row.dataset.certificateTitle||row.querySelector('h3').textContent;
  document.querySelector('#certTitle').textContent=title;document.querySelector('#certDetail').textContent=row.dataset.detail;
  const img=document.querySelector('#certImage'),url=new URL(row.href),name=url.pathname.split('/').pop().split('.')[0];
  img.src=row.href;img.alt=title+' certificate for Utkarsh Sharma, full page';
