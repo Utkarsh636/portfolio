@@ -16,6 +16,16 @@ for(const key of skillKeys)key.addEventListener('click',()=>{
  selectSkill(key.dataset.key);
  history.replaceState(null,'','#skills/'+key.dataset.key);
 });
+let medalScript;
+function showMedal(){
+ if(window.portfolioScene){window.portfolioScene('achievements');return;}
+ if(medalScript)return;
+ medalScript=document.createElement('script');
+ medalScript.src='./assembly.js';
+ medalScript.onload=()=>{if(active==='achievements')window.portfolioScene?.('achievements');};
+ medalScript.onerror=()=>{medalScript.remove();medalScript=null;};
+ document.head.append(medalScript);
+}
 function route(){
  const [key,skill]=location.hash.slice(1).split('/'),next=names.includes(key)?key:'home';
  if(next==='skills')selectSkill(skill);
@@ -27,7 +37,8 @@ function route(){
  for(const link of document.querySelectorAll('nav a')){if(link.getAttribute('href')==='#'+next)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
  const el=document.querySelector('[data-view="'+next+'"]');
  document.title=titles[next];active=next;
- if(next!=='skills')window.portfolioScene?.(next);
+ if(next==='achievements')showMedal();
+ window.exhibitScene(next);
  window.scrollTo({top:0,behavior:'instant'});
  if(changed){const heading=el.querySelector('h1,h2');heading.tabIndex=-1;heading.focus({preventScroll:true});}
  if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
