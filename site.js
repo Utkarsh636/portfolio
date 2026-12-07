@@ -66,7 +66,9 @@ for(const row of document.querySelectorAll('.record, [data-certificate-title]'))
  document.querySelector('#certTitle').textContent=title;document.querySelector('#certDetail').textContent=row.dataset.detail;
  const img=document.querySelector('#certImage'),url=new URL(row.href),name=url.pathname.split('/').pop().split('.')[0];
  img.src=row.href;img.alt=title+' certificate for Utkarsh Sharma, full page';
- document.querySelector('#original').href=row.href.replace(/\.webp$/,['codezen','ibm','flowzint'].includes(name)?'.pdf':'.jpeg');
+ const original=document.querySelector('#original'),publicCopy=row.hasAttribute('data-public-copy');
+ original.textContent=publicCopy?'Open covered copy':'Open original';
+ original.href=publicCopy?row.href:row.href.replace(/\.webp$/,['codezen','ibm','flowzint'].includes(name)?'.pdf':'.jpeg');
  dialog.setAttribute('aria-labelledby','certTitle');setZoom(false);dialog.showModal();
  if(dialog.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)dialog.animate([{opacity:0,transform:'perspective(800px) rotateX(8deg) scale(.97)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
 });
