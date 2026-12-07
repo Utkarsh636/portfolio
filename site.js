@@ -1,6 +1,6 @@
 const dialog=document.querySelector('#certificate'),pane=document.querySelector('.image-pan'),zoom=document.querySelector('#zoom');
-let active='',entrance=null;
-const names=['home','work','skills','achievements'],titles={skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Backend Engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
+let active='',entrance=null,routeVersion=0;
+const names=['home','work','skills','achievements','tcp-chat-server','brandshield'],titles={'tcp-chat-server':'TCP Chat Server — Utkarsh Sharma',brandshield:'BrandShield — Utkarsh Sharma',skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Backend Engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
 const skillKeys=[...document.querySelectorAll('.skill-key')];
 function selectSkill(slug){
  const selected=skillKeys.find(key=>key.dataset.key===slug)||skillKeys[0];
@@ -16,33 +16,45 @@ for(const key of skillKeys)key.addEventListener('click',()=>{
  selectSkill(key.dataset.key);
  history.replaceState(null,'','#skills/'+key.dataset.key);
 });
-let medalScript;
-function showMedal(){
- if(window.portfolioScene){window.portfolioScene('achievements');return;}
- if(medalScript)return;
- medalScript=document.createElement('script');
- medalScript.src='./assembly.js';
- medalScript.onload=()=>{if(active==='achievements')window.portfolioScene?.('achievements');};
- medalScript.onerror=()=>{medalScript.remove();medalScript=null;};
- document.head.append(medalScript);
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+// Load each renderer when a visitor first opens a page that uses it.
+function updateScenes(page){
+ if(window.portfolioScene)window.portfolioScene(page);
+ else if(['home','tcp-chat-server','brandshield','achievements'].includes(page)){
+  import('./assembly.js?v=studio').then(()=>{if(active===page)window.portfolioScene(page);});
+ }
+ if(window.exhibitScene)window.exhibitScene(page);
+ else if(page==='work'){
+  import('./particles.js?v=studio').then(()=>{if(active===page)window.exhibitScene(page);});
+ }
 }
-function route(){
+async function route(){
+ const version=++routeVersion;
  const [key,skill]=location.hash.slice(1).split('/'),next=names.includes(key)?key:'home';
  if(next==='skills')selectSkill(skill);
+ entrance?.cancel();
  if(active===next)return;
  const changed=!!active;
- entrance?.cancel();if(dialog.open)dialog.close();
+ if(dialog.open)dialog.close();
+ if(changed && !reducedMotion.matches){
+  const outgoing=document.querySelector('[data-view="'+active+'"]');
+  if(outgoing.animate){
+   entrance=outgoing.animate([{opacity:1,transform:'none'},{opacity:.12,transform:'translateY(-7px)'}],{duration:135,easing:'ease-in',fill:'forwards'});
+   await entrance.finished.catch(()=>{});
+   if(version!==routeVersion)return;
+   entrance.cancel();
+  }
+ }
  document.body.classList.add('js');document.body.dataset.scene=next;
  for(const section of document.querySelectorAll('[data-view]'))section.hidden=section.dataset.view!==next;
- for(const link of document.querySelectorAll('nav a')){if(link.getAttribute('href')==='#'+next)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
+ for(const link of document.querySelectorAll('nav a')){if(link.hash==='#'+next)link.setAttribute('aria-current','page');else if(link.hash==='#work' && ['tcp-chat-server','brandshield'].includes(next))link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
  const el=document.querySelector('[data-view="'+next+'"]');
  document.title=titles[next];active=next;
- if(next==='achievements')showMedal();
- window.exhibitScene(next);
+ updateScenes(next);
  window.scrollTo({top:0,behavior:'instant'});
  if(changed){const heading=el.querySelector('h1,h2');heading.tabIndex=-1;heading.focus({preventScroll:true});}
  if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-  entrance=el.animate([{opacity:.25,transform:'perspective(1100px) translate3d(0,16px,-65px) rotateX(3deg)'},{opacity:1,transform:'perspective(1100px) translate3d(0,0,0) rotateX(0)'}],{duration:460,easing:'cubic-bezier(.16,.78,.26,1)'});
+  entrance=el.animate([{opacity:.15,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.16,.78,.26,1)'});
  }
 }
 window.addEventListener('hashchange',route);route();

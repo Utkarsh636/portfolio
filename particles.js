@@ -1,4 +1,4 @@
-// The same points form three sculptures. Positions only change during interaction.
+// The same points form two project sculptures. Positions only change during interaction.
 (() => {
   const canvas = document.querySelector('#particles');
   const stage = canvas.closest('figure');
@@ -25,14 +25,6 @@
     const [a,b]=edges[i%edges.length], t=random(), noise=sphere();
     return nodes[a].map((v,k)=>v+(nodes[b][k]-v)*t+noise[k]*.025);
   }
-  function knot() {
-    const t=random()*tau, phi=random()*tau;
-    const curve=t=>[(2+Math.cos(3*t))*Math.cos(2*t),(2+Math.cos(3*t))*Math.sin(2*t),Math.sin(3*t)];
-    const v=curve(t),w=curve(t+.001),d=w.map((x,i)=>x-v[i]),length=Math.hypot(...d);
-    const [x,y,z]=d.map(n=>n/length),h=Math.hypot(x,y);
-    const u=[-y/h,x/h,0],b=[-z*x/h,-z*y/h,h];
-    return v.map((c,i)=>(c+.39*(u[i]*Math.cos(phi)+b[i]*Math.sin(phi)))/3.3);
-  }
   function shield(i) {
     const rim=[[0,1],[.84,.68],[.80,-.05],[.61,-.54],[0,-1],[-.61,-.54],[-.8,-.05],[-.84,.68]];
     const j=i%rim.length,t=random(),a=rim[j],b=rim[(j+1)%rim.length];
@@ -41,10 +33,10 @@
     return [x,y,(i%6===0?-.12:.07)+.31*(1-Math.abs(x))*(1-.3*Math.abs(y))];
   }
   const samples = make => Float32Array.from(Array.from({length:count},(_,i)=>make(i)).flat());
-  const shapes={knot:samples(knot),network:samples(network),shield:samples(shield)};
+  const shapes={network:samples(network),shield:samples(shield)};
   const scatter=samples(()=>sphere().map(v=>1.5*v));
   const brightness=Array.from({length:count},()=>random());
-  let from=scatter,to=shapes.knot,points=new Float32Array(from),angle=-.26,target=angle;
+  let from=scatter,to=shapes.network,points=new Float32Array(from),angle=-.26,target=angle;
   let start=0,frame=0,width=0,height=0,drag=null,visible=false,onScreen=true,current='',project='network';
   function render(now) {
     frame=0;
@@ -77,8 +69,8 @@
   }
   function morph(name){
     from=new Float32Array(points);to=shapes[name];start=performance.now();
-    target=name==='shield'?-.23:name==='network'?.24:-.42;
-    canvas.setAttribute('aria-label',({knot:'Luminous knotted loop',shield:'Particle shield for BrandShield',network:'Connected particle nodes for TCP Chat Server'})[name]+'. Drag or use arrow keys to rotate.');
+    target=name==='shield'?-.23:.24;
+    canvas.setAttribute('aria-label',({shield:'Particle shield for BrandShield',network:'Connected particle nodes for TCP Chat Server'})[name]+'. Drag or use arrow keys to rotate.');
     wake();
   }
   function select(name){
@@ -89,10 +81,10 @@
   }
   document.querySelectorAll('[data-sculpture]').forEach(b=>b.addEventListener('click',()=>{if(project!==b.dataset.sculpture)select(b.dataset.sculpture);}));
   window.exhibitScene=name=>{
-    current=name;visible=name==='home'||name==='work';
+    current=name;visible=name==='work';
     if(!visible){cancelAnimationFrame(frame);frame=0;return;}
     document.querySelector('[data-particles="'+name+'"]').append(stage);
-    onScreen=true;resize();morph(name==='home'?'knot':project);
+    onScreen=true;resize();morph(project);
   };
   canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,target];canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{if(drag){target=drag[1]+(e.clientX-drag[0])*.012;wake();}});
