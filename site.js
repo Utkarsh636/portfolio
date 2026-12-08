@@ -1,6 +1,6 @@
 const dialog=document.querySelector('#certificate'),pane=document.querySelector('.image-pan'),zoom=document.querySelector('#zoom');
 let active='',entrance=null,routeVersion=0;
-const names=['home','work','skills','experience','achievements','tcp-chat-server','brandshield'],titles={experience:'Experience Center — Utkarsh Sharma','tcp-chat-server':'TCP Chat Server — Utkarsh Sharma',brandshield:'BrandShield — Utkarsh Sharma',skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Backend Engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
+const names=['home','work','skills','experience','achievements','tcp-chat-server','brandshield','log-analyser','contact'],titles={'log-analyser':'Log Analyser — Utkarsh Sharma',contact:'Contact — Utkarsh Sharma',experience:'Experience Center — Utkarsh Sharma','tcp-chat-server':'WebSocket Chat Server — Utkarsh Sharma',brandshield:'BrandShield — Utkarsh Sharma',skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Systems-leaning backend engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
 const skillKeys=[...document.querySelectorAll('.skill-key')];
 function selectSkill(slug){
  const selected=skillKeys.find(key=>key.dataset.key===slug)||skillKeys[0];
@@ -17,15 +17,64 @@ for(const key of skillKeys)key.addEventListener('click',()=>{
  history.replaceState(null,'','#skills/'+key.dataset.key);
 });
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-// Load each renderer when a visitor first opens a page that uses it.
-function updateScenes(page){
- window.storyScene(page);
- const modelPage=['home','achievements'].includes(page)?page:'';
- if(window.portfolioScene)window.portfolioScene(modelPage);
- else if(modelPage){
-  import('./assembly.js?v=studio').then(()=>{if(active===page)window.portfolioScene(page);});
- }
+const compactModel = matchMedia('(max-width: 740px), (pointer: coarse)');
+const homeSlot = document.querySelector('[data-slot="home"]');
+const rackFigure = document.querySelector('#compact-server');
+const rack = rackFigure.querySelector('.rack');
+const rackStage = rackFigure.querySelector('.rack-stage');
+const assemble = rackFigure.querySelector('.assemble');
+const rotate = rackFigure.querySelector('.rotate');
+let yaw = -27, pitch = -16, drag = null, orbitPaused = false, rackVisible = false;
+function syncRack() {
+  rack.style.transform = 'rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
+  rotate.hidden = reducedMotion.matches;
+  rackFigure.classList.toggle('drifting', !orbitPaused && !reducedMotion.matches && rackVisible && !document.hidden && active==='home' && !drag);
 }
+new IntersectionObserver(([entry]) => {rackVisible = entry.isIntersecting; syncRack();}).observe(rackFigure);
+document.addEventListener('visibilitychange', syncRack);
+reducedMotion.addEventListener('change', syncRack);
+assemble.addEventListener('click', () => {
+  const closed = rackFigure.classList.toggle('assembled');
+  assemble.setAttribute('aria-pressed', String(closed));
+  assemble.textContent = closed ? 'Explode view' : 'Assemble';
+});
+rotate.addEventListener('click', () => {
+  orbitPaused = !orbitPaused;
+  rotate.textContent = orbitPaused ? 'Resume rotation' : 'Pause rotation';
+  syncRack();
+});
+rackStage.addEventListener('pointerdown', e => {
+  drag = {x:e.clientX, y:e.clientY, yaw, pitch};
+  rackStage.setPointerCapture(e.pointerId); syncRack();
+});
+rackStage.addEventListener('pointermove', e => {
+  if (!drag) return;
+  yaw = drag.yaw + (e.clientX - drag.x) * .5;
+  pitch = Math.max(-65, Math.min(65, drag.pitch - (e.clientY - drag.y) * .45)); syncRack();
+});
+rackStage.addEventListener('lostpointercapture', () => {drag=null; syncRack();});
+rackStage.addEventListener('keydown', e => {
+  if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key)) return;
+  e.preventDefault();
+  if(e.key==='Home'){yaw=-27;pitch=-16;}
+  else if(e.key==='ArrowLeft') yaw-=12;
+  else if(e.key==='ArrowRight') yaw+=12;
+  else pitch=Math.max(-65, Math.min(65, pitch+(e.key==='ArrowUp'?10:-10)));
+  syncRack();
+});
+function updateScenes(page) {
+  window.storyScene(page);
+  const compactHome = page==='home' && compactModel.matches;
+  rackFigure.hidden = !compactHome;
+  homeSlot.classList.toggle('compact-home', compactHome);
+  syncRack();
+  const modelPage = !compactHome && ['home','achievements'].includes(page) ? page : '';
+  if (window.portfolioScene) window.portfolioScene(modelPage);
+  else if (modelPage) import('./assembly.js?v=studio').then(() => {
+    if (active===page && !(page==='home' && compactModel.matches)) window.portfolioScene(page);
+  });
+}
+compactModel.addEventListener('change', () => updateScenes(active));
 document.addEventListener('projectviewchange',()=>updateScenes(active));
 async function route(){
  const version=++routeVersion;
@@ -46,7 +95,7 @@ async function route(){
  }
  document.body.classList.add('js');document.body.dataset.scene=next;
  for(const section of document.querySelectorAll('[data-view]'))section.hidden=section.dataset.view!==next;
- for(const link of document.querySelectorAll('nav a')){if(link.hash==='#'+next)link.setAttribute('aria-current','page');else if(link.hash==='#work' && ['tcp-chat-server','brandshield'].includes(next))link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+ for(const link of document.querySelectorAll('nav a')){if(link.hash==='#'+next)link.setAttribute('aria-current','page');else if(link.hash==='#work' && ['tcp-chat-server','brandshield','log-analyser'].includes(next))link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
  const el=document.querySelector('[data-view="'+next+'"]');
  document.title=titles[next];active=next;
  updateScenes(next);
@@ -73,3 +122,14 @@ for(const row of document.querySelectorAll('.record, [data-certificate-title]'))
 });
 document.querySelector('#close').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+
+if ('IntersectionObserver' in window && !reducedMotion.matches) {
+  const reveal = new IntersectionObserver(entries => {
+    for (const {isIntersecting, target} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add(target.matches('.architecture') ? 'lines-in' : 'reveal-in');
+      reveal.unobserve(target);
+    }
+  });
+  document.querySelectorAll('.log-card,.study-notes section,.architecture').forEach(el=>reveal.observe(el));
+}

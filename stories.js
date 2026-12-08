@@ -31,7 +31,7 @@
     lastTime=now;
     const sequence=scripts[project], total=sequence.reduce((sum,row)=>sum+row[0],0);
     if(video && !reduced.matches && video.readyState>=2) elapsed=video.currentTime*1000;
-    elapsed%=total;
+    elapsed = reduced.matches ? total-1 : elapsed%total;
     let offset=elapsed,i=0;
     while(i<sequence.length-1 && offset>=sequence[i][0]) offset-=sequence[i++][0];
     const changed=step!==i;
@@ -47,6 +47,7 @@
       model.render(project,i,reduced.matches?1:offset/sequence[i][0],elapsed,reduced.matches);
       needsDraw=false;
     }
+    if(reduced.matches)return;
     frame=setTimeout(()=>{frame=0;wake();}, reduced.matches||!model?Math.max(30,sequence[i][0]-offset):32);
   }
   let raf=0;
@@ -74,17 +75,20 @@
   reduced.addEventListener('change',refresh);
   new ResizeObserver(refresh).observe(viewport);
   function loadModel(){
-    if(loading)return;
-    loading=import('./project-models.js').then(module=>{
-      model=module.createModel(viewport);
-      refresh();
-    }).catch(()=>{
+    if(loading || video)return;
+    function useVideo(){
       video=document.createElement('video');
       video.muted=true;video.loop=true;video.playsInline=true;
       video.addEventListener('loadeddata',()=>{step=-1;refresh();});
       viewport.replaceChildren(video);setVideo();refresh();
-    });
+    }
+    if(matchMedia('(max-width: 740px), (pointer: coarse)').matches){useVideo();return;}
+    loading=import('./project-models.js').then(module=>{
+      model=module.createModel(viewport);
+      refresh();
+    }).catch(useVideo);
   }
+
   function select(name){
     selection=name;
     choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sculpture===name)));

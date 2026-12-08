@@ -129,3 +129,66 @@ main .exhibit {width:100%;position:relative;isolation:isolate;overflow:hidden;ba
 }
 @media(max-width:740px){.internship {grid-template-columns:1fr}.experience-page h1 {max-width:10ch}.internship-details dl {margin:14px 0 17px}}
 @media(max-width:620px){.nav .gitlink {display:none}.nav .identity {font-size:0;gap:0}}
+
+/* Portfolio notes, contact and project evidence */
+.building {border-block:1px solid #414a40;background:#192019}
+.building .wrap {display:flex;align-items:baseline;gap:clamp(18px,4vw,54px);flex-wrap:wrap;padding-block:16px}
+.building h2,.section-label,.eyeline,.work-menu h2 {font:600 .87rem/1.45 ui-monospace,Menlo,monospace;letter-spacing:.055em;color:#e0edc6}
+.building h2 {margin:0}.building p {color:#ecf3df}.building span {font-size:.86rem;color:#c8d2be;margin-inline-start:8px}
+.tools {padding-block:12px}.tools ul {color:#f0f5e8;gap:clamp(10px,3vw,44px);font-size:1.08rem}
+.tools a,.nav nav a,.contact-links a,.case-actions a,.textlink,.other-awards summary {min-height:44px;display:inline-flex;align-items:center}
+.tools a {padding-inline:5px;min-width:44px;justify-content:center}
+.tools a:hover,.contact-links a:hover {text-decoration:underline;text-underline-offset:4px}
+.model figcaption button,.project-choices button,.viewer-tools button,.viewer-tools a,#close {min-height:44px;min-width:44px}
+.log-card {padding-block:clamp(30px,5vw,64px);display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:clamp(22px,6vw,80px)}
+.log-card h2,.study-flow h2,.study-notes h2,.contact-page h1 {font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}
+.log-card h2 {margin:10px 0 16px}.log-card p:not(.eyeline),.study-flow p,.study-notes p,.contact-page p:not(.eyeline) {color:#dde4d8;line-height:1.55;max-width:61ch}
+.log-card img,.report-figure img {display:block;width:100%;height:auto;border-radius:8px;border:1px solid #657166}
+.report-figure figcaption,.wake-note {display:block;color:#d6ddce;font-size:.93rem;line-height:1.45;margin-top:12px}.report-figure a {text-decoration:underline}
+.case-intro h1 {overflow-wrap:normal}.case-intro>.textlink {margin-top:14px}
+.study-flow,.study-notes {padding:28px 0;border-top:1px solid #414a40}
+.study-flow h2,.study-notes h2 {font-size:clamp(1.65rem,3vw,2.25rem);margin-bottom:16px}
+.study-notes {display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,6vw,74px)}.study-notes .textlink {margin-top:6px}
+.architecture {padding:0;margin:16px 0;list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.architecture li {position:relative;padding:14px 10px;border:1px solid #73816d;background:#202a22;color:#eff6e5;border-radius:5px;text-align:center;font-size:1rem}
+.architecture li:not(:last-child)::after {content:"→";position:absolute;left:100%;width:32px;text-align:center;color:#ccdfa6;transform-origin:left}
+.other-awards {border-top:1px solid #516050;margin-top:10px}.other-awards summary {cursor:pointer;color:#dfebca;font-weight:650;padding-block:12px}.other-awards summary::before {content:"+";padding-right:.75rem}.other-awards[open] summary::before {content:"−"}
+.contact-page {padding-block:clamp(50px,10vw,130px)}.contact-page h1 {font-size:clamp(4rem,10vw,8rem);margin:12px 0 24px}.contact-links {display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:22px}
+.skill-code {display:block;font:500 1.04rem/1.5 ui-monospace,Menlo,monospace;color:#deedb9;margin:4px 0 10px}
+.skill-key {transition:transform .18s cubic-bezier(.2,.9,.25,1.25)}.skill-key:active {transform:translateY(4px) translateZ(0)}
+:focus-visible {outline:3px solid #c0e8fa;outline-offset:3px}
+@media(max-width:760px){.nav{width:94%}.nav .identity {font-size:0;gap:0}.nav nav{gap:12px}.log-card,.study-notes{grid-template-columns:1fr}.architecture{grid-template-columns:1fr;gap:22px}.architecture li:not(:last-child)::after {content:"↓";left:50%;top:100%;transform:translateX(-50%);height:22px;line-height:22px}.contact-links{gap:12px 20px}.case-intro h1{font-size:clamp(2.65rem,9vw,4.2rem)}}
+@media(max-width:550px){.nav{height:auto;min-height:85px;gap:8px;padding-block:4px}.nav nav{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:0 3px}.nav nav a{font-size:.94rem;justify-content:center;min-width:44px}.nav .identity {min-width:40px;min-height:44px;justify-content:center}.building .wrap{gap:6px 20px}.building h2{width:100%}.tools{align-items:flex-start}.tools .section-label{padding-top:12px}.tools ul{gap:1px 6px}.contact-links{align-items:flex-start}}
+@media(prefers-reduced-motion:no-preference){
+ .reveal-in {animation:read-in .32s ease-out both}
+ .lines-in li:not(:last-child)::after {animation:connect-in .28s ease-out both}
+ .lines-in li:nth-child(2)::after {animation-delay:80ms}.lines-in li:nth-child(3)::after {animation-delay:160ms}
+ @keyframes read-in {from{opacity:.3;transform:translateY(7px)}}
+ @keyframes connect-in {from{opacity:0;scale:.15 1}to{opacity:1;scale:1 1}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* Small touchscreens can composite three server trays without a WebGL context. */
+.compact-home > figure:not(#compact-server),#compact-server[hidden] {display:none}
+.rack-stage {height:245px;display:grid;place-items:center;perspective:640px;touch-action:pan-y;cursor:grab}
+.rack,.rack-orbit,.sled {transform-style:preserve-3d;position:relative}
+.rack,.rack-orbit,.sled {width:164px;height:18px}
+.sled {position:absolute;transform:translateY(var(--offset));transition:transform 440ms cubic-bezier(.2,.8,.25,1)}
+.sled.cover {--offset:-51px;--paint:#bcc6a3}.sled.board {--offset:0px;--paint:#8b9f89}.sled.base {--offset:51px;--paint:#6e7e72}
+.assembled .cover {--offset:-19px}.assembled .base {--offset:19px}
+.face {position:absolute;display:block;background:var(--paint);border:1px solid #586757;backface-visibility:hidden}
+.face.front,.face.back{width:164px;height:18px;background:linear-gradient(#6d7e70,#35473c)}
+.face.front{transform:translateZ(51px)}.face.back{transform:rotateY(180deg) translateZ(51px)}
+.face.top,.face.bottom {width:164px;height:102px;top:-42px}
+.face.top{transform:rotateX(90deg) translateZ(9px)}.face.bottom{transform:rotateX(-90deg) translateZ(9px)}
+.face.left,.face.right{width:102px;height:18px;left:31px;background:repeating-linear-gradient(90deg,#566455 0 3px,#334639 3px 4px)}
+.face.left{transform:rotateY(-90deg) translateZ(82px)}.face.right{transform:rotateY(90deg) translateZ(82px)}
+.cover .top::before{content:"U/S";position:absolute;left:12px;top:16px;font:bold 21px monospace;color:#435045}
+.cover .top::after,.board .top::after{content:"";position:absolute;right:13px;top:16px;width:48px;height:35px;background:repeating-linear-gradient(0deg,#506452 0 2px,transparent 2px 5px)}
+.board .top {background:repeating-linear-gradient(90deg,transparent 0 5px,#758b6d 6px 7px),#90a187}
+.base .front::after {content:"";position:absolute;left:12px;top:3px;width:64px;height:8px;background:repeating-linear-gradient(90deg,#14251c 0 9px,transparent 9px 12px)}
+.sled .front::before{content:"";position:absolute;right:9px;top:6px;width:12px;height:3px;background:#c4edbc}
+.rack-orbit {animation:rack-orbit 6s ease-in-out infinite alternate;animation-play-state:paused}
+.drifting .rack-orbit{animation-play-state:running}
+@keyframes rack-orbit {from{transform:rotateY(-5deg)}to{transform:rotateY(9deg)}}
+@media(prefers-reduced-motion:reduce){.rack-orbit{animation:none}}
