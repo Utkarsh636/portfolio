@@ -19,16 +19,11 @@ for(const key of skillKeys)key.addEventListener('click',()=>{
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 // Load each renderer when a visitor first opens a page that uses it.
 function updateScenes(page){
- const showModel=window.storyScene(page);
- const modelPage=showModel?page:'';
+ window.storyScene(page);
+ const modelPage=['home','achievements'].includes(page)?page:'';
  if(window.portfolioScene)window.portfolioScene(modelPage);
- else if(['home','tcp-chat-server','brandshield','achievements'].includes(modelPage)){
-  import('./assembly.js?v=studio').then(()=>{if(active===page && window.storyScene(page))window.portfolioScene(page);});
- }
- const project=()=>document.querySelector('[data-sculpture][aria-pressed="true"]').dataset.sculpture;
- if(window.exhibitScene)window.exhibitScene(modelPage,project());
- else if(modelPage==='work'){
-  import('./particles.js?v=stories').then(()=>{if(active===page && window.storyScene(page))window.exhibitScene(page,project());});
+ else if(modelPage){
+  import('./assembly.js?v=studio').then(()=>{if(active===page)window.portfolioScene(page);});
  }
 }
 document.addEventListener('projectviewchange',()=>updateScenes(active));
