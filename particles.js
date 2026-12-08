@@ -37,7 +37,7 @@
   const scatter=samples(()=>sphere().map(v=>1.5*v));
   const brightness=Array.from({length:count},()=>random());
   let from=scatter,to=shapes.network,points=new Float32Array(from),angle=-.26,target=angle;
-  let start=0,frame=0,width=0,height=0,drag=null,visible=false,onScreen=true,current='',project='network';
+  let start=0,frame=0,width=0,height=0,drag=null,visible=false,onScreen=true,project='network';
   function render(now) {
     frame=0;
     if(!visible || !onScreen || document.hidden || !width || !ctx)return;
@@ -73,15 +73,8 @@
     canvas.setAttribute('aria-label',({shield:'Particle shield for BrandShield',network:'Connected particle nodes for TCP Chat Server'})[name]+'. Drag or use arrow keys to rotate.');
     wake();
   }
-  function select(name){
-    project=name;
-    document.querySelectorAll('[data-sculpture]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sculpture===name)));
-    document.querySelectorAll('[data-project]').forEach(p=>p.hidden=p.dataset.project!==name);
-    if(current==='work')morph(name);
-  }
-  document.querySelectorAll('[data-sculpture]').forEach(b=>b.addEventListener('click',()=>{if(project!==b.dataset.sculpture)select(b.dataset.sculpture);}));
-  window.exhibitScene=name=>{
-    current=name;visible=name==='work';
+  window.exhibitScene=(name,selection)=>{
+    project=selection;visible=name==='work';
     if(!visible){cancelAnimationFrame(frame);frame=0;return;}
     document.querySelector('[data-particles="'+name+'"]').append(stage);
     onScreen=true;resize();morph(project);
@@ -93,5 +86,4 @@
   new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;if(onScreen)wake();}).observe(canvas);
   document.addEventListener('visibilitychange',wake);
-  select(project);
 })();

@@ -19,15 +19,19 @@ for(const key of skillKeys)key.addEventListener('click',()=>{
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 // Load each renderer when a visitor first opens a page that uses it.
 function updateScenes(page){
- if(window.portfolioScene)window.portfolioScene(page);
- else if(['home','tcp-chat-server','brandshield','achievements'].includes(page)){
-  import('./assembly.js?v=studio').then(()=>{if(active===page)window.portfolioScene(page);});
+ const showModel=window.storyScene(page);
+ const modelPage=showModel?page:'';
+ if(window.portfolioScene)window.portfolioScene(modelPage);
+ else if(['home','tcp-chat-server','brandshield','achievements'].includes(modelPage)){
+  import('./assembly.js?v=studio').then(()=>{if(active===page && window.storyScene(page))window.portfolioScene(page);});
  }
- if(window.exhibitScene)window.exhibitScene(page);
- else if(page==='work'){
-  import('./particles.js?v=studio').then(()=>{if(active===page)window.exhibitScene(page);});
+ const project=()=>document.querySelector('[data-sculpture][aria-pressed="true"]').dataset.sculpture;
+ if(window.exhibitScene)window.exhibitScene(modelPage,project());
+ else if(modelPage==='work'){
+  import('./particles.js?v=stories').then(()=>{if(active===page && window.storyScene(page))window.exhibitScene(page,project());});
  }
 }
+document.addEventListener('projectviewchange',()=>updateScenes(active));
 async function route(){
  const version=++routeVersion;
  const [key,skill]=location.hash.slice(1).split('/'),next=names.includes(key)?key:'home';
