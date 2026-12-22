@@ -1,6 +1,6 @@
 const dialog=document.querySelector('#certificate'),pane=document.querySelector('.image-pan'),zoom=document.querySelector('#zoom');
 let active='',entrance=null,routeVersion=0;
-const names=['home','work','skills','experience','achievements','tcp-chat-server','brandshield','log-analyser','contact'],titles={'log-analyser':'Log Analyser — Utkarsh Sharma',contact:'Contact — Utkarsh Sharma',experience:'Experience Center — Utkarsh Sharma','tcp-chat-server':'WebSocket Chat Server — Utkarsh Sharma',brandshield:'BrandShield — Utkarsh Sharma',skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Systems-leaning backend engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
+const names=['home','work','skills','experience','achievements','java-log-analyzer','tcp-chat-server','brandshield','log-analyser','contact'],titles={'java-log-analyzer':'Java Log Analyzer — Utkarsh Sharma','log-analyser':'Markdown Reporter — Utkarsh Sharma',contact:'Contact — Utkarsh Sharma',experience:'Experience Center — Utkarsh Sharma','tcp-chat-server':'WebSocket Chat Server — Utkarsh Sharma',brandshield:'BrandShield — Utkarsh Sharma',skills:'Skills — Utkarsh Sharma',home:'Utkarsh Sharma — Systems-leaning backend engineer',work:'Selected work — Utkarsh Sharma',achievements:'Achievements — Utkarsh Sharma'};
 const skillKeys=[...document.querySelectorAll('.skill-key')];
 function selectSkill(slug){
  const selected=skillKeys.find(key=>key.dataset.key===slug)||skillKeys[0];
@@ -95,7 +95,7 @@ async function route(){
  }
  document.body.classList.add('js');document.body.dataset.scene=next;
  for(const section of document.querySelectorAll('[data-view]'))section.hidden=section.dataset.view!==next;
- for(const link of document.querySelectorAll('nav a')){if(link.hash==='#'+next)link.setAttribute('aria-current','page');else if(link.hash==='#work' && ['tcp-chat-server','brandshield','log-analyser'].includes(next))link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
+ for(const link of document.querySelectorAll('nav a')){if(link.hash==='#'+next)link.setAttribute('aria-current','page');else if(link.hash==='#work' && ['java-log-analyzer','tcp-chat-server','brandshield','log-analyser'].includes(next))link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}
  const el=document.querySelector('[data-view="'+next+'"]');
  document.title=titles[next];active=next;
  updateScenes(next);

@@ -1,10 +1,16 @@
-// Both project pages and the gallery use this same automatically playing scene.
+// Project pages and the gallery use this same automatically playing scene.
 (() => {
   const figure = document.querySelector('#story-template').content.firstElementChild.cloneNode(true);
   const viewport = figure.querySelector('.model-viewport');
   const choices = [...document.querySelectorAll('[data-sculpture]')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const scripts = {
+    logs: [
+      [1550,'Read the log','LogReader reads one line at a time and ignores blank lines.'],
+      [1600,'Validate the fields','LogParser checks the timestamp and severity.'],
+      [1800,'Recover from a bad line','A warning identifies the line. Reading continues.'],
+      [5650,'Count by severity','Valid entries are grouped by level to calculate the error rate.']
+    ],
     network: [
       [1000,'Room open','The server is waiting in #general.'],
       [1900,'First connection','Mira joins the room.'],
@@ -22,7 +28,7 @@
       [2700,'Suggested rewrite','“Explore the sales tools in a demo.”']
     ]
   };
-  let project='', selection='network', page='', elapsed=0, lastTime=0, frame=0, step=-1;
+  let project='', selection='logs', page='', elapsed=0, lastTime=0, frame=0, step=-1;
   let model, video, loading, visible=false, needsDraw=true;
   function draw(now) {
     frame=0;
@@ -67,12 +73,24 @@
   }
   function setVideo(){
     if(!project || !video)return;
+    if(project==='logs' && reduced.matches) {
+      video.removeAttribute('src');
+      video.poster='./assets/logs-still.webp';
+      video.load();
+      return;
+    }
+    video.removeAttribute('poster');
     video.src='./assets/'+project+'-space.webm';
     video.load();
   }
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();});
   document.addEventListener('visibilitychange',refresh);
-  reduced.addEventListener('change',refresh);
+  reduced.addEventListener('change',()=>{
+    step=-1;
+    elapsed=0;
+    if(project==='logs')setVideo();
+    refresh();
+  });
   new ResizeObserver(refresh).observe(viewport);
   function loadModel(){
     if(loading || video)return;
@@ -83,7 +101,7 @@
       viewport.replaceChildren(video);setVideo();refresh();
     }
     if(matchMedia('(max-width: 740px), (pointer: coarse)').matches){useVideo();return;}
-    loading=import('./project-models.js').then(module=>{
+    loading=import('./project-models.js?v=logs').then(module=>{
       model=module.createModel(viewport);
       refresh();
     }).catch(useVideo);
@@ -102,7 +120,9 @@
   window.storyScene=name=>{
     const mount=document.querySelector('[data-mount="'+name+'"]');
     if(!mount){stop();video?.pause();observer.disconnect();project='';page=name;return;}
-    const next=name==='work'?selection:name==='brandshield'?'shield':'network';
+    const projectByPage = {'java-log-analyzer':'logs', 'tcp-chat-server':'network', brandshield:'shield'};
+    const next = name==='work' ? selection : projectByPage[name];
+    if(name!=='work') select(next);
     if(next===project && name===page)return;
     stop();project=next;page=name;elapsed=0;step=-1;needsDraw=true;
     figure.dataset.project=project;

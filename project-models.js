@@ -165,6 +165,113 @@ function brandScene(scene){
     }
   }};
 }
+// Illustrate the parser and its recovery path, independent of any particular log file.
+function logScene(scene) {
+  const root = group(scene);
+  const levels = ['INFO', 'WARN', 'ERROR'];
+  const arrivals = [
+    [0,0], [1,.62], [2,1.24], [0,1.86], [2,2.48],
+    [1,4.95], [0,5.55], [2,6.15], [1,6.75], [0,7.35]
+  ];
+  const colors = ['#88f7ce', '#ffce75', '#ff8877'];
+  const inks = colors.map(lit);
+  const bodies = ['#269a83', '#cf862e', '#c25247'].map(color => metal(color, .25, .34));
+  const reader = group(root, 0, 2.18, -1.55);
+  const trayShape = [[-.63,-.43],[.63,-.43],[.72,-.34],[.72,.34],[.63,.43],[-.63,.43],[-.72,.34],[-.72,-.34]];
+  function tray(parent, material, y, thickness) {
+    const plate = extrusion(parent, trayShape, thickness, .022, material);
+    plate.rotation.x = -Math.PI / 2;
+    plate.position.y = y;
+    return plate;
+  }
+  const lid = tray(reader, shell, 0, .22);
+  lid.scale.set(1.65, 1.25, 1);
+  const lip = tray(reader, dark, -.14, .12);
+  lip.scale.set(1.62, 1.23, 1);
+  box(reader, 1.94, .045, .03, mint, 0, .05, .553);
+  for(let k=0; k<6; k++) box(reader,.046,.02,.55,dark,.54+k*.08,.252,0);
+  for(let k=0; k<3; k++) box(reader,.13,.02,.07,inks[k],-.89+k*.18,.252,.26);
+
+  function display(parent, label, width, color) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 100;
+    const ctx = canvas.getContext('2d');
+    ctx.font = '600 70px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = color;
+    ctx.fillText(label, 256, 75, 488);
+    const texture = new T.CanvasTexture(canvas);
+    texture.colorSpace = T.SRGBColorSpace;
+    const type = new T.MeshBasicMaterial({map:texture, transparent:true, depthWrite:false});
+    return mesh(parent, new T.PlaneGeometry(width, width*100/512), type, 0,0,0);
+  }
+  const titles = ['LogReader','LogParser','Skip line','Count by level'].map((name,index) => {
+    const title = display(reader, name, 3, index===2 ? '#ffc7b6' : '#e5eee1');
+    title.position.set(0,.65,0);
+    return title;
+  });
+  const rejected = group(root);
+  tray(rejected, dark, 0, .115);
+  for (const sign of [-1,1]) {
+    const bar = box(rejected,.66,.02,.09,inks[2],0,.15,0);
+    bar.rotation.y = sign*Math.PI/4;
+  }
+  const stacks = levels.map((level, k) => {
+    const x = (k-1)*2.32;
+    const base = group(root, x, -.13, k===1 ? 1.18 : .72);
+    tray(base, dark, -.11, .13);
+    tray(base, shell, .04, .07);
+    box(base,1.18,.038,.025,inks[k],0,.02,.457);
+    const label = display(base,level,2.08,colors[k]);
+    label.position.set(0,-.26,.59);
+    const path = new T.QuadraticBezierCurve3(vec(0,2.13,-1.23), vec(x,2.1,-.65), vec(x,.11,base.position.z));
+    const wire = new T.MeshBasicMaterial({color:colors[k], transparent:true, opacity:.47});
+    mesh(root,new T.TubeGeometry(path,32,.012,6,false),wire);
+    return {base,label,count:0};
+  });
+  const records = arrivals.map(([level, at]) => {
+    const stack = stacks[level];
+    const tile = group(root);
+    tray(tile,bodies[level],0,.115);
+    box(tile,1.12,.025,.018,inks[level],0,.057,.453);
+    for(let k=0; k<3; k++) {
+      const length = [.98,.72,.87][k];
+      box(tile,length,.012,.046,inks[level],-.5+length/2,.144,-.19+k*.18);
+    }
+    const end = stack.base.position.clone();
+    end.y += .16 + stack.count++ * .208;
+    const start = vec(0,2.09,-1.21);
+    const path = new T.QuadraticBezierCurve3(start,vec(end.x,2.04,-.65),end);
+    return {tile,path,at};
+  });
+  return {root, update(i,t,sec,camera) {
+    const time = i===3 && sec===0 ? 9 : sec;
+    titles.forEach((title,index) => {
+      title.visible = i===index;
+      title.quaternion.copy(camera.quaternion);
+    });
+    rejected.visible = i===2;
+    if (rejected.visible) {
+      const exit = ease(t);
+      rejected.position.set(2.85*exit, 1.97-.34*exit, -.9+1.4*exit);
+      rejected.rotation.set(.8, -.32*exit, -.48*exit);
+      rejected.scale.setScalar(ease(6*t)*(1-ease((t-.7)/.3)));
+    }
+    for(const stack of stacks) stack.label.quaternion.copy(camera.quaternion);
+    for(const {tile,path,at} of records) {
+      const progress = Math.min(1,Math.max(0,(time-at)/.57));
+      tile.visible = progress>0;
+      if(!tile.visible) continue;
+      tile.position.copy(path.getPoint(ease(progress)));
+      tile.scale.setScalar(ease(progress*1.8)*(1-ease((time-10.16)/.44)));
+      tile.rotation.y = (1-progress)*.65;
+      tile.rotation.x = .33*Math.sin(progress*Math.PI);
+    }
+
+  }};
+}
+
 export function createModel(viewport){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0,0);
@@ -196,18 +303,27 @@ export function createModel(viewport){
     const material=new T.PointsMaterial({map:starTexture,size:[2.0,3.0,4.8][layer],vertexColors:true,transparent:true,opacity:.88,depthWrite:false});
     stars.add(new T.Points(field,material));
   }
-  const models={network:networkScene(scene),shield:brandScene(scene)};
+  const factories = {network:networkScene, shield:brandScene, logs:logScene};
+  const models = {};
+  let currentModel;
   let width=0,height=0;
   return {render(name,index,t,elapsed,reduced){
     const w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;
     if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false);
       const halfWidth=Math.max(4.05,2.50*w/h);camera.left=-halfWidth;camera.right=halfWidth;
       camera.top=halfWidth*h/w;camera.bottom=-camera.top;camera.updateProjectionMatrix();}
-    const sec=reduced?0:elapsed/1000, phase=sec*Math.PI*2/(name==='network'?10.6:12.6), angle=.16+.46*Math.sin(phase);
+    const sec = reduced ? 0 : elapsed/1000;
+    const period = {network:10.6, shield:12.6, logs:10.6}[name];
+    const phase = sec*Math.PI*2/period;
+    const angle = name==='logs' ? .12+.22*Math.sin(phase) : .16+.46*Math.sin(phase);
     const elevation=.26+(reduced?0:.099*Math.cos(phase));
     camera.position.set(10*Math.sin(angle)*Math.cos(elevation),1.05+10*Math.sin(elevation),10*Math.cos(angle)*Math.cos(elevation));
     camera.lookAt(0,1.05,0);camera.updateMatrixWorld();
-    models.network.root.visible=name==='network';models.shield.root.visible=name==='shield';
+    if (!currentModel || currentModel !== models[name]) {
+      if(currentModel) currentModel.root.visible = false;
+      currentModel = models[name] ??= factories[name](scene);
+      currentModel.root.visible = true;
+    }
     models[name].update(index,t,sec,camera);renderer.render(scene,camera);
   }};
 }
