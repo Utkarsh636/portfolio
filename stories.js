@@ -33,6 +33,9 @@
   function draw(now) {
     frame=0;
     if(!project || !visible || document.hidden) return;
+    // Route and motion changes can land in the same frame. Choose the source
+    // from the current preference when the scene actually becomes visible.
+    if(video) syncVideo();
     if(lastTime) elapsed+=(now-lastTime);
     lastTime=now;
     const sequence=scripts[project], total=sequence.reduce((sum,row)=>sum+row[0],0);
@@ -65,30 +68,31 @@
   }
   function refresh(){
     stop();needsDraw=true;
-    if(video){
-      if(project && visible && !document.hidden && !reduced.matches) video.play().catch(()=>{});
-      else video.pause();
-    }
+    if(video && (!project || !visible || document.hidden || reduced.matches)) video.pause();
     wake();
   }
-  function setVideo(){
-    if(!project || !video)return;
+  function syncVideo(){
     if(project==='logs' && reduced.matches) {
-      video.removeAttribute('src');
-      video.poster='./assets/logs-still.webp';
-      video.load();
+      if(!video.hasAttribute('poster')) {
+        video.removeAttribute('src');
+        video.poster='./assets/logs-still.webp';
+        video.load();
+      }
       return;
     }
-    video.removeAttribute('poster');
-    video.src='./assets/'+project+'-space.webm';
-    video.load();
+    const src='./assets/'+project+'-space.webm';
+    if(video.getAttribute('src')!==src) {
+      video.removeAttribute('poster');
+      video.src=src;
+      video.load();
+    }
+    if(!reduced.matches && video.paused) video.play().catch(()=>{});
   }
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;refresh();});
   document.addEventListener('visibilitychange',refresh);
   reduced.addEventListener('change',()=>{
     step=-1;
     elapsed=0;
-    if(project==='logs')setVideo();
     refresh();
   });
   new ResizeObserver(refresh).observe(viewport);
@@ -98,7 +102,7 @@
       video=document.createElement('video');
       video.muted=true;video.loop=true;video.playsInline=true;
       video.addEventListener('loadeddata',()=>{step=-1;refresh();});
-      viewport.replaceChildren(video);setVideo();refresh();
+      viewport.replaceChildren(video);refresh();
     }
     if(matchMedia('(max-width: 740px), (pointer: coarse)').matches){useVideo();return;}
     loading=import('./project-models.js?v=logs').then(module=>{
@@ -127,6 +131,7 @@
     stop();project=next;page=name;elapsed=0;step=-1;needsDraw=true;
     figure.dataset.project=project;
     if(figure.parentElement!==mount){observer.disconnect();visible=false;mount.append(figure);observer.observe(figure);}
-    setVideo();loadModel();refresh();
+    if(video && video.readyState>=1 && video.getAttribute('src')==='./assets/'+project+'-space.webm') video.currentTime=0;
+    loadModel();refresh();
   };
 })();
